@@ -4,45 +4,44 @@
 @section('page_title', 'Dashboard Ringkasan AyoKost')
 
 @section('content')
-<div class="row">
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-info">
-            <div class="inner">
-                <h3>{{ $totalKosts }}</h3>
-                <p>Total Properti Kost</p>
-            </div>
-            <div class="icon"><i class="fas fa-building"></i></div>
-            <a href="{{ route('admin.kosts') }}" class="small-box-footer">Kelola Kost <i class="fas fa-arrow-circle-right"></i></a>
+<div class="overview-panel">
+    <div class="overview-title">Overview</div>
+    <div class="row">
+        <div class="col-lg-3 col-sm-6 mb-3 mb-lg-0">
+            <a href="{{ route('admin.kosts') }}" class="kpi-box">
+                <div class="kpi-icon mint"><i class="fas fa-building"></i></div>
+                <div>
+                    <div class="kpi-value">{{ $totalKosts }}</div>
+                    <div class="kpi-label">Total Properti Kost</div>
+                </div>
+            </a>
         </div>
-    </div>
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-success">
-            <div class="inner">
-                <h3>{{ $activeBookings }}</h3>
-                <p>Penyewa Aktif</p>
-            </div>
-            <div class="icon"><i class="fas fa-users"></i></div>
-            <a href="{{ route('admin.bookings') }}" class="small-box-footer">Lihat Penyewa <i class="fas fa-arrow-circle-right"></i></a>
+        <div class="col-lg-3 col-sm-6 mb-3 mb-lg-0">
+            <a href="{{ route('admin.bookings') }}" class="kpi-box">
+                <div class="kpi-icon blue"><i class="fas fa-users"></i></div>
+                <div>
+                    <div class="kpi-value">{{ $activeBookings }}</div>
+                    <div class="kpi-label">Penyewa Aktif</div>
+                </div>
+            </a>
         </div>
-    </div>
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-warning">
-            <div class="inner">
-                <h3>Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h3>
-                <p>Total Pembayaran Lunas</p>
-            </div>
-            <div class="icon"><i class="fas fa-wallet"></i></div>
-            <a href="{{ route('admin.transactions') }}" class="small-box-footer">Lihat Transaksi <i class="fas fa-arrow-circle-right"></i></a>
+        <div class="col-lg-3 col-sm-6 mb-3 mb-sm-0">
+            <a href="{{ route('admin.transactions') }}" class="kpi-box">
+                <div class="kpi-icon mint"><i class="fas fa-wallet"></i></div>
+                <div>
+                    <div class="kpi-value">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</div>
+                    <div class="kpi-label">Pembayaran Lunas</div>
+                </div>
+            </a>
         </div>
-    </div>
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-danger">
-            <div class="inner">
-                <h3>{{ $totalShippings }}</h3>
-                <p>Order Ekspedisi</p>
-            </div>
-            <div class="icon"><i class="fas fa-truck"></i></div>
-            <a href="{{ route('admin.shipping') }}" class="small-box-footer">Lihat Ekspedisi <i class="fas fa-arrow-circle-right"></i></a>
+        <div class="col-lg-3 col-sm-6">
+            <a href="{{ route('admin.shipping') }}" class="kpi-box kpi-peach">
+                <div class="kpi-icon peach"><i class="fas fa-truck"></i></div>
+                <div>
+                    <div class="kpi-value">{{ $totalShippings }}</div>
+                    <div class="kpi-label">Order Ekspedisi</div>
+                </div>
+            </a>
         </div>
     </div>
 </div>
