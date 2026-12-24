@@ -38,15 +38,16 @@ class DatabaseSeeder extends Seeder
         $mahogani = Kost::updateOrCreate(
             ['name' => 'Kost Mahogani', 'user_id' => $hakim->id],
             [
-                'address' => 'Jl. Hr. Soebrantas No. 45, Panam',
-                'city' => 'Pekanbaru',
-                'price_per_month' => 1200000,
+                'address' => 'Jl. Medan - Banda Aceh, Reuleut Tim., Kec. Muara Batu, Lhokseumawe',
+                'city' => 'Lhokseumawe',
+                'type' => 'Laki - Laki',
+                'price_per_month' => 700000,
                 'total_rooms' => 12,
                 'available_rooms' => 3,
                 'facilities' => 'AC, WiFi, Kamar Mandi Dalam, Parkir Motor, CCTV',
-                'description' => 'Kost nyaman dekat kampus dengan lingkungan aman dan bersih.',
-                'latitude' => 0.4633000,
-                'longitude' => 101.3802000,
+                'description' => 'Kost Laki - Laki nyaman dekat kampus dengan lingkungan aman dan bersih.',
+                'latitude' => 5.2361000,
+                'longitude' => 97.0637000,
                 'status' => 'active',
             ]
         );
@@ -54,15 +55,16 @@ class DatabaseSeeder extends Seeder
         $meranti = Kost::updateOrCreate(
             ['name' => 'Kost Meranti', 'user_id' => $hakim->id],
             [
-                'address' => 'Jl. Sudirman No. 88, Marpoyan Damai',
-                'city' => 'Pekanbaru',
-                'price_per_month' => 950000,
+                'address' => 'Jl. Darussalam No. 18, Lancang Garam, Kec. Banda Sakti, Lhokseumawe',
+                'city' => 'Lhokseumawe',
+                'type' => 'Perempuan',
+                'price_per_month' => 700000,
                 'total_rooms' => 10,
                 'available_rooms' => 2,
                 'facilities' => 'Kipas Angin, WiFi, Dapur Bersama, Parkir Luas',
-                'description' => 'Kost strategis di pusat kota dekat akses transportasi umum.',
-                'latitude' => 0.5071000,
-                'longitude' => 101.4478000,
+                'description' => 'Kost Perempuan strategis di pusat kota dekat akses transportasi umum.',
+                'latitude' => 5.1801000,
+                'longitude' => 97.1507000,
                 'status' => 'active',
             ]
         );

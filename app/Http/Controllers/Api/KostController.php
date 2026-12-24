@@ -12,7 +12,9 @@ class KostController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Kost::with('owner:id,name,email')->withCount('bookings');
+        $query = Kost::with('owner:id,name,email')
+            ->withCount(['bookings', 'reviews'])
+            ->withAvg('reviews', 'rating');
 
         if ($request->filled('search')) {
             $search = $request->string('search');
@@ -23,13 +25,26 @@ class KostController extends Controller
             });
         }
 
+        if ($request->filled('type')) {
+            $query->where('type', $request->string('type'));
+        }
+
         if ($request->user() && $request->user()->role !== 'admin') {
             $query->where('user_id', $request->user()->id);
         }
 
+        $kosts = $query->latest()->get()->map(function (Kost $kost) {
+            $kost->rating = $kost->reviews_avg_rating !== null
+                ? round((float) $kost->reviews_avg_rating, 2)
+                : (float) ($kost->rating ?? 0);
+            $kost->total_reviews = (int) ($kost->reviews_count ?? $kost->total_reviews ?? 0);
+
+            return $kost;
+        });
+
         return response()->json([
             'status' => true,
-            'data' => $query->latest()->get(),
+            'data' => $kosts,
         ]);
     }
 
@@ -39,6 +54,7 @@ class KostController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'address' => ['required', 'string'],
             'city' => ['nullable', 'string', 'max:100'],
+            'type' => ['nullable', 'string', 'in:Laki - Laki,Perempuan,Campur'],
             'price_per_month' => ['required', 'integer', 'min:0'],
             'total_rooms' => ['required', 'integer', 'min:1'],
             'available_rooms' => ['nullable', 'integer', 'min:0'],
@@ -55,6 +71,7 @@ class KostController extends Controller
             ...$validated,
             'user_id' => $ownerId,
             'city' => $validated['city'] ?? 'Pekanbaru',
+            'type' => $validated['type'] ?? 'Campur',
             'available_rooms' => $validated['available_rooms'] ?? $validated['total_rooms'],
             'status' => 'active',
         ]);
@@ -68,9 +85,18 @@ class KostController extends Controller
 
     public function show(Kost $kost): JsonResponse
     {
+        $kost->load(['owner:id,name,email', 'bookings'])
+            ->loadCount('reviews')
+            ->loadAvg('reviews', 'rating');
+
+        $kost->rating = $kost->reviews_avg_rating !== null
+            ? round((float) $kost->reviews_avg_rating, 2)
+            : (float) ($kost->rating ?? 0);
+        $kost->total_reviews = (int) ($kost->reviews_count ?? $kost->total_reviews ?? 0);
+
         return response()->json([
             'status' => true,
-            'data' => $kost->load(['owner:id,name,email', 'bookings']),
+            'data' => $kost,
         ]);
     }
 
@@ -80,6 +106,7 @@ class KostController extends Controller
             'name' => ['sometimes', 'string', 'max:255'],
             'address' => ['sometimes', 'string'],
             'city' => ['sometimes', 'string', 'max:100'],
+            'type' => ['sometimes', 'string', 'in:Laki - Laki,Perempuan,Campur'],
             'price_per_month' => ['sometimes', 'integer', 'min:0'],
             'total_rooms' => ['sometimes', 'integer', 'min:1'],
             'available_rooms' => ['sometimes', 'integer', 'min:0'],

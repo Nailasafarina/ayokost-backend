@@ -9,6 +9,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/kosts', [AdminDashboardController::class, 'kosts'])->name('kosts');
     Route::post('/kosts', [AdminDashboardController::class, 'storeKost'])->name('kosts.store');
+    Route::put('/kosts/{kost}', [AdminDashboardController::class, 'updateKost'])->name('kosts.update');
     Route::delete('/kosts/{kost}', [AdminDashboardController::class, 'destroyKost'])->name('kosts.destroy');
 
     Route::get('/bookings', [AdminDashboardController::class, 'bookings'])->name('bookings');

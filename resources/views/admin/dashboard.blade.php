@@ -59,19 +59,33 @@
                             <th>Nama</th>
                             <th>Kamar / Kost</th>
                             <th>Periode</th>
+                            <th>Total Harga</th>
                             <th>Status</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($latestBookings as $booking)
+                            @php
+                                $tipeSewa = $booking->tipe_sewa ?? 'bulanan';
+                                $durasi = $booking->durasi ?? $booking->durasi_bulan ?? 1;
+                                $satuan = match ($tipeSewa) {
+                                    'harian' => 'hari',
+                                    'mingguan' => 'minggu',
+                                    default => 'bulan',
+                                };
+                            @endphp
                             <tr>
                                 <td>{{ $booking->tenant_name }}</td>
                                 <td>{{ $booking->room_number }} &bull; {{ $booking->kost?->name }}</td>
-                                <td>{{ $booking->start_date->format('d M Y') }} - {{ $booking->end_date->format('d M Y') }}</td>
-                                <td><span class="badge badge-success">{{ strtoupper($booking->status) }}</span></td>
+                                <td>
+                                    {{ $booking->start_date?->format('d M Y') }} - {{ $booking->end_date?->format('d M Y') }}<br>
+                                    <small class="text-muted">{{ ucfirst($tipeSewa) }} &bull; {{ $durasi }} {{ $satuan }}</small>
+                                </td>
+                                <td>Rp {{ number_format($booking->total_harga ?: $booking->monthly_price, 0, ',', '.') }}</td>
+                                <td><span class="badge badge-{{ in_array($booking->status, ['lunas', 'active']) ? 'success' : ($booking->status === 'menunggu_bayar' ? 'warning' : 'secondary') }}">{{ strtoupper($booking->status) }}</span></td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" class="text-center text-muted">Belum ada data penyewa.</td></tr>
+                            <tr><td colspan="5" class="text-center text-muted">Belum ada data penyewa.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

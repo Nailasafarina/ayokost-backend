@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
+use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\KostController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\ShippingController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,7 +25,7 @@ Route::match(['get', 'post'], '/payments/{orderId}/simulate-pay', [PaymentContro
 // Public/Demo-accessible endpoints (also accept Bearer token if authenticated)
 Route::get('/dashboard', [DashboardController::class, 'index']);
 Route::apiResource('kosts', KostController::class);
-Route::apiResource('bookings', BookingController::class);
+Route::get('/kosts/{id}/reviews', [ReviewController::class, 'indexByKost']);
 
 Route::get('/transactions', [PaymentController::class, 'index']);
 Route::post('/payments/create', [PaymentController::class, 'create']);
@@ -38,9 +40,23 @@ Route::prefix('shipping')->group(function () {
 Route::get('/notifications', [NotificationController::class, 'index']);
 Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
 
+Route::post('/chat/upload-voice', [ChatController::class, 'uploadVoice']);
+
 // Protected Auth endpoints (Sanctum Bearer Token)
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/fcm-token', [AuthController::class, 'updateFcmToken']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+    Route::get('/reviews/my', [ReviewController::class, 'myReviews']);
+    Route::post('/reviews', [ReviewController::class, 'store']);
+    Route::put('/reviews/{id}', [ReviewController::class, 'update']);
+
+    Route::get('/bookings/my', [BookingController::class, 'myBookings']);
+    Route::get('/bookings', [BookingController::class, 'index']);
+    Route::post('/bookings', [BookingController::class, 'store']);
+    Route::post('/bookings/{id}/pay', [BookingController::class, 'pay']);
+    Route::post('/bookings/{id}/cancel', [BookingController::class, 'cancel']);
 });
+
+Route::apiResource('bookings', BookingController::class)->only(['show', 'update', 'destroy']);

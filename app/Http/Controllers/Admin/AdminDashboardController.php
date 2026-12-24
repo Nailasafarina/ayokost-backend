@@ -20,7 +20,7 @@ class AdminDashboardController extends Controller
         return view('admin.dashboard', [
             'totalUsers' => User::count(),
             'totalKosts' => Kost::count(),
-            'activeBookings' => Booking::where('status', 'active')->count(),
+            'activeBookings' => Booking::whereIn('status', ['active', 'lunas'])->count(),
             'totalRevenue' => Transaction::where('status', 'paid')->sum('amount'),
             'totalShippings' => ShippingOrder::count(),
             'latestBookings' => Booking::with('kost')->latest()->take(5)->get(),
@@ -43,17 +43,52 @@ class AdminDashboardController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'address' => ['required', 'string'],
             'city' => ['required', 'string', 'max:100'],
+            'type' => ['nullable', 'string', 'max:50'],
             'price_per_month' => ['required', 'integer', 'min:0'],
             'total_rooms' => ['required', 'integer', 'min:1'],
             'available_rooms' => ['required', 'integer', 'min:0'],
             'facilities' => ['nullable', 'string'],
             'latitude' => ['nullable', 'numeric'],
             'longitude' => ['nullable', 'numeric'],
+            'image' => ['nullable', 'image', 'max:5120'],
         ]);
 
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('kosts', 'public');
+            $validated['image_url'] = asset('storage/' . $path);
+        }
+
+        unset($validated['image']);
         Kost::create($validated);
 
         return back()->with('success', 'Data kost berhasil ditambahkan ke MySQL.');
+    }
+
+    public function updateKost(Request $request, Kost $kost): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'address' => ['required', 'string'],
+            'city' => ['required', 'string', 'max:100'],
+            'type' => ['nullable', 'string', 'max:50'],
+            'price_per_month' => ['required', 'integer', 'min:0'],
+            'total_rooms' => ['required', 'integer', 'min:1'],
+            'available_rooms' => ['required', 'integer', 'min:0'],
+            'facilities' => ['nullable', 'string'],
+            'latitude' => ['nullable', 'numeric'],
+            'longitude' => ['nullable', 'numeric'],
+            'image' => ['nullable', 'image', 'max:5120'],
+        ]);
+
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('kosts', 'public');
+            $validated['image_url'] = asset('storage/' . $path);
+        }
+
+        unset($validated['image']);
+        $kost->update($validated);
+
+        return back()->with('success', "Data kost {$kost->name} berhasil diperbarui.");
     }
 
     public function destroyKost(Kost $kost): RedirectResponse

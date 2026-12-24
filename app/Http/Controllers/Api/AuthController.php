@@ -86,9 +86,8 @@ class AuthController extends Controller
             'fcm_token' => ['nullable', 'string'],
         ]);
 
-        $user = User::where('firebase_uid', $validated['firebase_uid'])
-            ->orWhere('email', $validated['email'])
-            ->first();
+        $user = User::where('firebase_uid', $validated['firebase_uid'])->first()
+            ?? User::where('email', $validated['email'])->first();
 
         if (! $user) {
             $user = User::create([
@@ -100,13 +99,18 @@ class AuthController extends Controller
                 'fcm_token' => $validated['fcm_token'] ?? null,
             ]);
         } else {
-            $user->update([
+            $user->fill([
                 'name' => $validated['name'],
                 'firebase_uid' => $validated['firebase_uid'],
                 'fcm_token' => $validated['fcm_token'] ?? $user->fcm_token,
             ]);
+
+            if ($user->isDirty()) {
+                $user->save();
+            }
         }
 
+        $user->tokens()->where('name', 'flutter-firebase')->delete();
         $token = $user->createToken('flutter-firebase')->plainTextToken;
 
         return response()->json([

@@ -13,6 +13,7 @@ class Kost extends Model
         'name',
         'address',
         'city',
+        'type',
         'price_per_month',
         'total_rooms',
         'available_rooms',
@@ -22,6 +23,8 @@ class Kost extends Model
         'longitude',
         'image_url',
         'status',
+        'rating',
+        'total_reviews',
     ];
 
     protected function casts(): array
@@ -32,6 +35,8 @@ class Kost extends Model
             'price_per_month' => 'integer',
             'total_rooms' => 'integer',
             'available_rooms' => 'integer',
+            'rating' => 'float',
+            'total_reviews' => 'integer',
         ];
     }
 
@@ -43,5 +48,10 @@ class Kost extends Model
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
     }
 }

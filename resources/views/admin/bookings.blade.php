@@ -68,7 +68,7 @@
                     <th>Penyewa</th>
                     <th>Kost & Kamar</th>
                     <th>Periode Sewa</th>
-                    <th>Harga/Bulan</th>
+                    <th>Total Harga</th>
                     <th>Status</th>
                     <th>Aksi</th>
                 </tr>
@@ -82,8 +82,20 @@
                             <small class="text-muted">{{ $booking->tenant_email }} {{ $booking->tenant_phone }}</small>
                         </td>
                         <td>{{ $booking->room_number }} &bull; {{ $booking->kost?->name }}</td>
-                        <td>{{ $booking->start_date->format('d M Y') }} – {{ $booking->end_date->format('d M Y') }}</td>
-                        <td>Rp {{ number_format($booking->monthly_price, 0, ',', '.') }}</td>
+                        <td>
+                            @php
+                                $tipeSewa = $booking->tipe_sewa ?? 'bulanan';
+                                $durasi = $booking->durasi ?? $booking->durasi_bulan ?? 1;
+                                $satuan = match ($tipeSewa) {
+                                    'harian' => 'hari',
+                                    'mingguan' => 'minggu',
+                                    default => 'bulan',
+                                };
+                            @endphp
+                            {{ $booking->start_date?->format('d M Y') }} – {{ $booking->end_date?->format('d M Y') }}<br>
+                            <small class="badge badge-light border">{{ ucfirst($tipeSewa) }} &bull; {{ $durasi }} {{ $satuan }}</small>
+                        </td>
+                        <td>Rp {{ number_format($booking->total_harga ?: $booking->monthly_price, 0, ',', '.') }}</td>
                         <td><span class="badge badge-info">{{ strtoupper($booking->status) }}</span></td>
                         <td>
                             <form action="{{ route('admin.bookings.destroy', $booking) }}" method="POST" onsubmit="return confirm('Hapus penyewa ini?')">
