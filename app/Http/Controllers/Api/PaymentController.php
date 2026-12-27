@@ -58,6 +58,12 @@ class PaymentController extends Controller
                 ->acceptJson()
                 ->timeout(15)
                 ->post($midtransUrl, [
+                    ...match ($request->input('method')) {
+                        'QRIS' => ['enabled_payments' => ['other_qris']],
+                        'Transfer Bank' => ['enabled_payments' => ['bca_va', 'bni_va', 'bri_va', 'echannel']],
+                        'Kartu Debit/Kredit' => ['enabled_payments' => ['credit_card']],
+                        default => [],
+                    },
                     'transaction_details' => [
                         'order_id' => $orderId,
                         'gross_amount' => (int) $amount,
@@ -107,6 +113,9 @@ class PaymentController extends Controller
 
     public function webhook(Request $request): JsonResponse
     {
+        $expected = hash('sha512', $request->input('order_id') . $request->input('status_code')
+            . $request->input('gross_amount') . env('MIDTRANS_SERVER_KEY'));
+        abort_unless(hash_equals($expected, (string) $request->input('signature_key')), 403);
         $orderId = $request->input('order_id');
         $transactionStatus = $request->input('transaction_status');
         $paymentType = $request->input('payment_type', 'midtrans');
