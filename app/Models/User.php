@@ -20,6 +20,8 @@ class User extends Authenticatable
         'password',
         'role',
         'phone',
+        'gender',
+        'address',
         'firebase_uid',
         'fcm_token',
     ];

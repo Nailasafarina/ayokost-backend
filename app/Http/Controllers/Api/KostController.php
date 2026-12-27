@@ -55,6 +55,7 @@ class KostController extends Controller
             'address' => ['required', 'string'],
             'city' => ['nullable', 'string', 'max:100'],
             'type' => ['nullable', 'string', 'in:Laki - Laki,Perempuan,Campur'],
+            'category' => ['nullable', 'string', 'max:30'],
             'price_per_month' => ['required', 'integer', 'min:0'],
             'total_rooms' => ['required', 'integer', 'min:1'],
             'available_rooms' => ['nullable', 'integer', 'min:0'],
@@ -67,11 +68,15 @@ class KostController extends Controller
 
         $ownerId = $request->user()?->id ?? User::where('role', 'pemilik')->value('id') ?? User::value('id');
 
+        $rawType = $validated['type'] ?? $validated['category'] ?? 'Campur';
+        $normalizedType = strcasecmp($rawType, 'Laki-laki') === 0 ? 'Laki - Laki' : $rawType;
+
         $kost = Kost::create([
             ...$validated,
             'user_id' => $ownerId,
             'city' => $validated['city'] ?? 'Pekanbaru',
-            'type' => $validated['type'] ?? 'Campur',
+            'type' => $normalizedType,
+            'category' => $validated['category'] ?? $normalizedType,
             'available_rooms' => $validated['available_rooms'] ?? $validated['total_rooms'],
             'status' => 'active',
         ]);
@@ -107,6 +112,7 @@ class KostController extends Controller
             'address' => ['sometimes', 'string'],
             'city' => ['sometimes', 'string', 'max:100'],
             'type' => ['sometimes', 'string', 'in:Laki - Laki,Perempuan,Campur'],
+            'category' => ['sometimes', 'string', 'max:30'],
             'price_per_month' => ['sometimes', 'integer', 'min:0'],
             'total_rooms' => ['sometimes', 'integer', 'min:1'],
             'available_rooms' => ['sometimes', 'integer', 'min:0'],

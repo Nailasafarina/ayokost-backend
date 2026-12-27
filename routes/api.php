@@ -16,6 +16,7 @@ Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/firebase-sync', [AuthController::class, 'firebaseSync']);
+    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 
 // Midtrans Webhook & Sandbox Simulator (Public)
@@ -40,11 +41,21 @@ Route::prefix('shipping')->group(function () {
 Route::get('/notifications', [NotificationController::class, 'index']);
 Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
 
+// Chat (Voice upload + Persisted MySQL messages)
 Route::post('/chat/upload-voice', [ChatController::class, 'uploadVoice']);
+Route::get('/chats', [ChatController::class, 'index']);
+Route::get('/chats/{tenantName}', [ChatController::class, 'messages']);
+Route::post('/chats', [ChatController::class, 'store']);
+
+// Owner Reviews listing & reply
+Route::get('/reviews', [ReviewController::class, 'index']);
+Route::post('/reviews/{review}/reply', [ReviewController::class, 'reply']);
 
 // Protected Auth endpoints (Sanctum Bearer Token)
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
+    Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
     Route::post('/auth/fcm-token', [AuthController::class, 'updateFcmToken']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
 

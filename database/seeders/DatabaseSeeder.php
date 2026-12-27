@@ -4,7 +4,9 @@ namespace Database\Seeders;
 
 use App\Models\AppNotification;
 use App\Models\Booking;
+use App\Models\ChatMessage;
 use App\Models\Kost;
+use App\Models\Review;
 use App\Models\ShippingOrder;
 use App\Models\Transaction;
 use App\Models\User;
@@ -175,5 +177,50 @@ class DatabaseSeeder extends Seeder
                 'is_read' => false,
             ]
         );
+
+        if (Review::count() === 0) {
+            Review::updateOrCreate(
+                ['kost_id' => $mahogani->id, 'user_id' => $hakim->id],
+                [
+                    'tenant_name' => 'Luthfi Hakim',
+                    'rating' => 5,
+                    'komentar' => 'Kamar bersih dan pemilik ramah sekali.',
+                    'owner_reply' => 'Terima kasih, semoga betah :)',
+                    'replied_at' => now()->subDays(2),
+                ]
+            );
+
+            Review::updateOrCreate(
+                ['kost_id' => $meranti->id, 'user_id' => $admin->id],
+                [
+                    'tenant_name' => 'Fuad Hanif',
+                    'rating' => 5,
+                    'komentar' => 'Fasilitas lengkap dan harganya pun terjangkau.',
+                ]
+            );
+        }
+
+        if (ChatMessage::count() === 0) {
+            ChatMessage::create([
+                'tenant_name' => 'Lidya',
+                'sender_role' => 'tenant',
+                'message' => 'Halo Pak, apakah kamar di Kost Mahogani masih tersedia?',
+            ]);
+            ChatMessage::create([
+                'tenant_name' => 'Lidya',
+                'sender_role' => 'owner',
+                'message' => 'Halo Lidya, masih tersedia 3 kamar. Silakan datang survey kapan saja.',
+            ]);
+            ChatMessage::create([
+                'tenant_name' => 'Naila',
+                'sender_role' => 'tenant',
+                'message' => 'Terima kasih Pak, pembayaran bulan ini sudah saya transfer ya.',
+            ]);
+            ChatMessage::create([
+                'tenant_name' => 'Ashwa',
+                'sender_role' => 'tenant',
+                'message' => 'Pak, izin tanya jam malam kost sampai jam berapa ya?',
+            ]);
+        }
     }
 }

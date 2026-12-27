@@ -14,6 +14,7 @@ class Kost extends Model
         'address',
         'city',
         'type',
+        'category',
         'price_per_month',
         'total_rooms',
         'available_rooms',

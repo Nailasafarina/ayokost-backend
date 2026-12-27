@@ -10,9 +10,12 @@ class Review extends Model
     protected $fillable = [
         'kost_id',
         'user_id',
+        'tenant_name',
         'rating',
         'komentar',
         'tags',
+        'owner_reply',
+        'replied_at',
     ];
 
     protected function casts(): array
@@ -20,6 +23,7 @@ class Review extends Model
         return [
             'rating' => 'integer',
             'tags' => 'array',
+            'replied_at' => 'datetime',
         ];
     }
 

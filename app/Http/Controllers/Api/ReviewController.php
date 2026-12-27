@@ -11,6 +11,35 @@ use Illuminate\Support\Facades\Schema;
 
 class ReviewController extends Controller
 {
+    public function index(): JsonResponse
+    {
+        $reviews = Review::with(['user:id,name', 'kost:id,name'])
+            ->latest()
+            ->get()
+            ->map(function (Review $review) {
+                return [
+                    ...$this->formatReview($review),
+                    'tenant_name' => $review->tenant_name ?? $review->user?->name ?? 'Penyewa',
+                    'comment' => $review->komentar ?? '',
+                    'kost' => $review->kost ? [
+                        'id' => $review->kost->id,
+                        'name' => $review->kost->name,
+                    ] : null,
+                ];
+            });
+
+        $avg = $reviews->count() > 0 ? round((float) $reviews->avg('rating'), 1) : 4.8;
+
+        return response()->json([
+            'status' => true,
+            'data' => [
+                'average_rating' => $avg,
+                'total_reviews' => $reviews->count(),
+                'reviews' => $reviews->values(),
+            ],
+        ]);
+    }
+
     public function indexByKost(int $id): JsonResponse
     {
         $kost = Kost::findOrFail($id);
@@ -140,6 +169,26 @@ class ReviewController extends Controller
         ]);
     }
 
+    public function reply(Request $request, Review $review): JsonResponse
+    {
+        $validated = $request->validate([
+            'owner_reply' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $review->update([
+            'owner_reply' => $validated['owner_reply'],
+            'replied_at' => now(),
+        ]);
+
+        $review->load(['user:id,name', 'kost:id,name']);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Balasan ulasan berhasil disimpan',
+            'data' => $this->formatReview($review),
+        ]);
+    }
+
     /**
      * @return array{average_rating: float, total_reviews: int}
      */
@@ -177,10 +226,12 @@ class ReviewController extends Controller
             'id' => $review->id,
             'kost_id' => $review->kost_id,
             'user_id' => $review->user_id,
-            'user_name' => $review->user?->name ?? 'Pengguna',
+            'user_name' => $review->user?->name ?? $review->tenant_name ?? 'Pengguna',
             'rating' => $review->rating,
             'komentar' => $review->komentar,
             'tags' => $review->tags ?? [],
+            'owner_reply' => $review->owner_reply,
+            'replied_at' => $review->replied_at?->toISOString(),
             'tanggal' => $review->updated_at?->toDateString() ?? $review->created_at?->toDateString(),
             'created_at' => $review->created_at?->toISOString(),
             'updated_at' => $review->updated_at?->toISOString(),
