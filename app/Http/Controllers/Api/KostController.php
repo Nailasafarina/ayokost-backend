@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Kost;
+use App\Models\KostLike;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -29,15 +30,24 @@ class KostController extends Controller
             $query->where('type', $request->string('type'));
         }
 
-        if ($request->user() && $request->user()->role !== 'admin') {
-            $query->where('user_id', $request->user()->id);
+        $authUser = $request->user('sanctum');
+
+        if ($request->boolean('mine') && $authUser && $authUser->role !== 'admin') {
+            $query->where('user_id', $authUser->id);
         }
 
-        $kosts = $query->latest()->get()->map(function (Kost $kost) {
+        $likedLookup = $authUser
+            ? array_flip(KostLike::where('user_id', $authUser->id)->pluck('kost_id')->all())
+            : [];
+
+        $kosts = $query->latest()->get()->map(function (Kost $kost) use ($likedLookup) {
             $kost->rating = $kost->reviews_avg_rating !== null
                 ? round((float) $kost->reviews_avg_rating, 2)
                 : (float) ($kost->rating ?? 0);
             $kost->total_reviews = (int) ($kost->reviews_count ?? $kost->total_reviews ?? 0);
+            $isLiked = isset($likedLookup[$kost->id]);
+            $kost->is_liked = $isLiked;
+            $kost->is_favorite = $isLiked;
 
             return $kost;
         });
@@ -88,7 +98,7 @@ class KostController extends Controller
         ], 201);
     }
 
-    public function show(Kost $kost): JsonResponse
+    public function show(Request $request, Kost $kost): JsonResponse
     {
         $kost->load(['owner:id,name,email', 'bookings'])
             ->loadCount('reviews')
@@ -98,6 +108,13 @@ class KostController extends Controller
             ? round((float) $kost->reviews_avg_rating, 2)
             : (float) ($kost->rating ?? 0);
         $kost->total_reviews = (int) ($kost->reviews_count ?? $kost->total_reviews ?? 0);
+
+        $authUser = $request->user('sanctum');
+        $isLiked = $authUser
+            ? KostLike::where('user_id', $authUser->id)->where('kost_id', $kost->id)->exists()
+            : false;
+        $kost->is_liked = $isLiked;
+        $kost->is_favorite = $isLiked;
 
         return response()->json([
             'status' => true,

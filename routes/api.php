@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\FavoriteController;
 use App\Http\Controllers\Api\KostController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PaymentController;
@@ -58,6 +59,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
     Route::post('/auth/fcm-token', [AuthController::class, 'updateFcmToken']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+    Route::get('/favorites', [FavoriteController::class, 'index']);
+    Route::post('/kosts/{kost}/like', [FavoriteController::class, 'toggle']);
+    Route::post('/favorites/{kost}/toggle', [FavoriteController::class, 'toggle']);
 
     Route::get('/reviews/my', [ReviewController::class, 'myReviews']);
     Route::post('/reviews', [ReviewController::class, 'store']);

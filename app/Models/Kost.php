@@ -55,4 +55,9 @@ class Kost extends Model
     {
         return $this->hasMany(Review::class);
     }
+
+    public function likes(): HasMany
+    {
+        return $this->hasMany(KostLike::class);
+    }
 }

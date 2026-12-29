@@ -83,6 +83,7 @@ class AuthController extends Controller
             'firebase_uid' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email'],
             'name' => ['required', 'string', 'max:255'],
+            'role' => ['nullable', 'string', 'in:klien,pemilik,admin'],
             'fcm_token' => ['nullable', 'string'],
         ]);
 
@@ -94,7 +95,7 @@ class AuthController extends Controller
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'password' => Hash::make(Str::random(24)),
-                'role' => 'pemilik',
+                'role' => $validated['role'] ?? 'klien',
                 'firebase_uid' => $validated['firebase_uid'],
                 'fcm_token' => $validated['fcm_token'] ?? null,
             ]);

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -52,5 +53,15 @@ class User extends Authenticatable
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
+    }
+
+    public function kostLikes(): HasMany
+    {
+        return $this->hasMany(KostLike::class);
+    }
+
+    public function likedKosts(): BelongsToMany
+    {
+        return $this->belongsToMany(Kost::class, 'kost_likes')->withTimestamps();
     }
 }
