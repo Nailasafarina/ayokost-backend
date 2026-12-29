@@ -37,6 +37,16 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        User::updateOrCreate(
+            ['email' => 'lidyawulan284@gmail.com'],
+            [
+                'name' => 'Lidya Wulan',
+                'password' => Hash::make('password123'),
+                'role' => 'pemilik',
+                'phone' => '081211112222',
+            ]
+        );
+
         $mahogani = Kost::updateOrCreate(
             ['name' => 'Kost Mahogani', 'user_id' => $hakim->id],
             [
