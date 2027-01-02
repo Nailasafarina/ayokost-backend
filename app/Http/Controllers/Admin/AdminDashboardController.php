@@ -30,9 +30,14 @@ class AdminDashboardController extends Controller
 
     public function kosts(): View
     {
+        $owners = User::whereIn('role', ['pemilik', 'owner', 'admin'])->get();
+        if ($owners->isEmpty()) {
+            $owners = User::orderBy('id')->get();
+        }
+
         return view('admin.kosts', [
             'kosts' => Kost::with('owner')->withCount('bookings')->latest()->get(),
-            'owners' => User::whereIn('role', ['pemilik', 'admin'])->get(),
+            'owners' => $owners,
         ]);
     }
 
